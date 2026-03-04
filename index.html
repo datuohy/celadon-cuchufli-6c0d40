@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lake Ranger Operations – Bella Vista POA</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #0d1f2d;
+    --navy2:   #0a1820;
+    --navymid: #162840;
+    --forest:  #1e4d35;
+    --accent:  #4a9e6b;
+    --gold:    #c9a84c;
+    --light:   #e8eff5;
+    --muted:   #8fa3b1;
+    --border:  #2e4a5f;
+    --white:   #ffffff;
+    --guest:   #4a7ec9;
+    --rem:     #c94a4a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--navy2);
+    color: var(--light);
+    font-family: 'Source Sans 3', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 20%, rgba(30,77,53,.35) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, rgba(13,31,45,.9) 0%, transparent 80%);
+    pointer-events: none;
+  }
+
+  /* ── RIPPLE RINGS (decorative) ── */
+  .rings {
+    position: fixed; right: -120px; bottom: -120px;
+    width: 700px; height: 700px;
+    pointer-events: none; z-index: 0;
+  }
+  .ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(74,158,107,.12);
+  }
+  .ring:nth-child(1) { inset: 0; }
+  .ring:nth-child(2) { inset: 80px; }
+  .ring:nth-child(3) { inset: 160px; }
+  .ring:nth-child(4) { inset: 240px; }
+  .ring:nth-child(5) { inset: 320px; }
+
+  /* ── LAYOUT ── */
+  .page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--navymid) 0%, var(--forest) 100%);
+    border-bottom: 3px solid var(--gold);
+    padding: 22px 40px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hdr-left h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.9rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--white); line-height: 1;
+  }
+  .hdr-left p {
+    font-size: .72rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-top: 5px;
+  }
+  .hdr-right {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1rem; letter-spacing: 1px; color: var(--gold); text-align: right;
+  }
+  .hdr-right span {
+    display: block; font-size: .6rem; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; margin-top: 3px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 64px 40px 40px;
+    max-width: 820px;
+  }
+  .hero-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: .72rem; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-label::after {
+    content: ''; flex: 0 0 40px; height: 1px; background: var(--accent); opacity: .5;
+  }
+  .hero h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700;
+    color: var(--white); line-height: 1.1; margin-bottom: 18px;
+  }
+  .hero p {
+    font-size: 1rem; color: var(--muted); line-height: 1.7;
+    max-width: 580px;
+  }
+
+  /* ── CARDS ── */
+  .cards-section {
+    padding: 20px 40px 64px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1200px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--navymid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    display: flex; flex-direction: column;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    cursor: pointer;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 48px rgba(0,0,0,.4);
+  }
+  .card.log:hover    { border-color: rgba(74,158,107,.6); }
+  .card.config:hover { border-color: rgba(201,168,76,.6); }
+  .card.dash:hover   { border-color: rgba(74,126,201,.6); }
+
+  /* Top accent stripe */
+  .card-stripe {
+    height: 4px; width: 100%;
+  }
+  .card.log    .card-stripe { background: var(--accent); }
+  .card.config .card-stripe { background: var(--gold); }
+  .card.dash   .card-stripe { background: var(--guest); }
+
+  .card-header {
+    background: linear-gradient(90deg, var(--forest), var(--navymid));
+    padding: 18px 22px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card.config .card-header { background: linear-gradient(90deg, #2e2a10, var(--navymid)); }
+  .card.dash   .card-header { background: linear-gradient(90deg, #0e1e38, var(--navymid)); }
+
+  .card-icon {
+    font-size: 2rem; line-height: 1;
+  }
+  .card-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: .62rem; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 3px; border: 1px solid;
+  }
+  .card.log    .card-badge { color: var(--accent); border-color: var(--accent); background: rgba(74,158,107,.1); }
+  .card.config .card-badge { color: var(--gold);   border-color: var(--gold);   background: rgba(201,168,76,.1); }
+  .card.dash   .card-badge { color: var(--guest);  border-color: var(--guest);  background: rgba(74,126,201,.1); }
+
+  .card-body { padding: 22px 22px 20px; flex: 1; }
+  .card-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.25rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--white); margin-bottom: 10px;
+  }
+  .card-desc {
+    font-size: .88rem; color: var(--muted); line-height: 1.65;
+  }
+
+  /* Feature list */
+  .card-features {
+    padding: 0 22px 16px;
+    list-style: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .card-features li {
+    font-size: .8rem; color: var(--muted);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .card-features li::before {
+    content: '—';
+    color: var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* CTA footer */
+  .card-cta {
+    margin: 0 22px 22px;
+    padding: 11px 16px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'Oswald', sans-serif;
+    font-size: .82rem; letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid;
+    transition: background .2s, color .2s;
+  }
+  .card.log    .card-cta { color: var(--accent); border-color: rgba(74,158,107,.35); }
+  .card.config .card-cta { color: var(--gold);   border-color: rgba(201,168,76,.35); }
+  .card.dash   .card-cta { color: var(--guest);  border-color: rgba(74,126,201,.35); }
+  .card.log:hover    .card-cta { background: var(--accent); color: var(--navy); border-color: var(--accent); }
+  .card.config:hover .card-cta { background: var(--gold);   color: var(--navy); border-color: var(--gold); }
+  .card.dash:hover   .card-cta { background: var(--guest);  color: var(--white); border-color: var(--guest); }
+
+  .cta-arrow { font-size: 1rem; transition: transform .2s; }
+  .card:hover .cta-arrow { transform: translateX(4px); }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 18px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .footer-note {
+    font-size: .72rem; letter-spacing: 1px; color: var(--border);
+    font-family: 'Oswald', sans-serif; text-transform: uppercase;
+  }
+  .footer-files {
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .footer-files span {
+    font-family: monospace; font-size: .75rem; color: var(--border);
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    header { padding: 16px 20px; }
+    .hdr-left h1 { font-size: 1.4rem; }
+    .hero { padding: 36px 20px 28px; }
+    .cards-section { grid-template-columns: 1fr; padding: 10px 20px 48px; gap: 16px; }
+    footer { padding: 16px 20px; }
+  }
+  @media (min-width: 640px) and (max-width: 900px) {
+    .cards-section { grid-template-columns: 1fr 1fr; }
+    .card.dash { grid-column: 1 / -1; max-width: 420px; justify-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="rings">
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="ring"></div><div class="ring"></div>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="hdr-left">
+      <h1>Lake Ranger Operations</h1>
+      <p>Digital Field Management System</p>
+    </div>
+    <div class="hdr-right">
+      BELLA VISTA<span>Property Owners Association</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">System Portal</div>
+    <h2>Select Your<br>Workspace</h2>
+    <p>Three purpose-built tools for configuring, logging, and monitoring lake patrol operations. All data is shared automatically — no internet connection required.</p>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards-section">
+
+    <!-- CONFIG -->
+    <a class="card config" href="patrol_config.html">
+      <div class="card-stripe"></div>
+      <div class="card-header">
+        <span class="card-icon">⚙️</span>
+        <span class="card-badge">Admin</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Configuration</div>
+        <div class="card-desc">Set up the system before rangers begin their shift. Changes apply across all three pages instantly.</div>
+      </div>
+      <ul class="card-features">
+        <li>Add and manage rangers &amp; badge numbers</li>
+        <li>Configure vehicles and lake locations</li>
+        <li>Define custom contact types</li>
+        <li>Set submission email address</li>
+      </ul>
+      <div class="card-cta">Open Config <span class="cta-arrow">→</span></div>
+    </a>
+
+    <!-- PATROL LOG -->
+    <a class="card log" href="patrol_log.html">
+      <div class="card-stripe"></div>
+      <div class="card-header">
+        <span class="card-icon">📋</span>
+        <span class="card-badge">Ranger</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Patrol Log</div>
+        <div class="card-desc">The primary field tool for rangers. Logs every contact, count, and incident during a shift — works fully offline.</div>
+      </div>
+      <ul class="card-features">
+        <li>Ranger, vehicle &amp; mileage tracking</li>
+        <li>Per-lake time on water &amp; boat contacts</li>
+        <li>Member, guest &amp; removal counts per entry</li>
+        <li>Auto-saves every keystroke — survives power loss</li>
+        <li>One-tap CSV export &amp; email submission</li>
+      </ul>
+      <div class="card-cta">Open Patrol Log <span class="cta-arrow">→</span></div>
+    </a>
+
+    <!-- DASHBOARD -->
+    <a class="card dash" href="patrol_dashboard.html">
+      <div class="card-stripe"></div>
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <span class="card-badge">Live</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Dashboard</div>
+        <div class="card-desc">Real-time supervisor view. Displays live contact counts by lake location, updated every 5 seconds.</div>
+      </div>
+      <ul class="card-features">
+        <li>Live counts broken down by lake</li>
+        <li>Contact type breakdown per location</li>
+        <li>Removals highlighted automatically</li>
+        <li>Refreshes every 5 seconds, no action needed</li>
+      </ul>
+      <div class="card-cta">Open Dashboard <span class="cta-arrow">→</span></div>
+    </a>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-note">Bella Vista POA &nbsp;·&nbsp; Lake Ranger System</div>
+    <div class="footer-files">
+      <span>index.html</span>
+      <span>patrol_config.html</span>
+      <span>patrol_log.html</span>
+      <span>patrol_dashboard.html</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
